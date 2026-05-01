@@ -131,6 +131,8 @@ def backtest_close_buy_open_sell(
 def main() -> None:
     setup_console()
     setup_pandas_display()
+    output_dir = Path("output")
+    output_dir.mkdir(parents=True, exist_ok=True)
 
     print(f"AKShare version: {ak.__version__}")
     df = get_hs300_last_year()
@@ -139,11 +141,11 @@ def main() -> None:
     print("\n最近10个交易日:")
     print(df.tail(10).to_string(index=False))
 
-    output_path = Path("hs300_last_year.csv")
+    output_path = output_dir / "hs300_last_year.csv"
     df.to_csv(output_path, index=False, encoding="utf-8-sig")
     print(f"\n已导出: {output_path.resolve()}")
 
-    kline_path = Path("hs300_kline.png")
+    kline_path = output_dir / "hs300_kline.png"
     plot_hs300_kline(df, kline_path)
     print(f"已生成K线图: {kline_path.resolve()}")
 

@@ -29,6 +29,8 @@ def setup_pandas_display() -> None:
 def main() -> None:
     setup_console()
     setup_pandas_display()
+    output_dir = Path("output")
+    output_dir.mkdir(parents=True, exist_ok=True)
 
     index_universe = {
         "000300": "沪深300",
@@ -50,7 +52,7 @@ def main() -> None:
     print("\n横向对比结果（收盘买入，次日开盘卖出）")
     print(result_df.to_string(index=False))
 
-    output = Path("index_backtest_comparison.csv")
+    output = output_dir / "index_backtest_comparison.csv"
     result_df.to_csv(output, index=False, encoding="utf-8-sig")
     print(f"\n结果已导出: {output.resolve()}")
 

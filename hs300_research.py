@@ -106,6 +106,28 @@ def plot_hs300_kline(df: pd.DataFrame, output_path: Path) -> None:
     )
 
 
+def backtest_close_buy_open_sell(
+    df: pd.DataFrame, initial_cash: float = 10_000.0
+) -> tuple[float, pd.DataFrame]:
+    """
+    Strategy:
+    - Buy at today's close
+    - Sell at next trading day's open
+    - Full position each time, no fees/slippage
+    """
+    kline_df = build_kline_frame(df)
+    work = kline_df[["Open", "Close"]].copy().reset_index()
+    work = work.rename(columns={"Date": "日期"})
+    work = work.sort_values("日期").reset_index(drop=True)
+
+    # Last day cannot be closed at next open, so skip it.
+    work["next_open"] = work["Open"].shift(-1)
+    trades = work.iloc[:-1].copy()
+    trades["overnight_return"] = trades["next_open"] / trades["Close"]
+    trades["equity"] = initial_cash * trades["overnight_return"].cumprod()
+    return float(trades["equity"].iloc[-1]), trades
+
+
 def main() -> None:
     setup_console()
     setup_pandas_display()
@@ -124,6 +146,14 @@ def main() -> None:
     kline_path = Path("hs300_kline.png")
     plot_hs300_kline(df, kline_path)
     print(f"已生成K线图: {kline_path.resolve()}")
+
+    final_cash, trades_df = backtest_close_buy_open_sell(df, initial_cash=10_000)
+    total_return = (final_cash / 10_000 - 1) * 100
+    print("\n回测策略: 每天收盘买入, 次日开盘卖出 (满仓, 不含手续费/滑点)")
+    print(f"交易次数: {len(trades_df)}")
+    print(f"初始资金: 10,000.00")
+    print(f"最终资金: {final_cash:,.2f}")
+    print(f"区间收益率: {total_return:.2f}%")
 
 
 if __name__ == "__main__":

@@ -16,4 +16,6 @@ class BacktestResult:
     initial_cash: float
     final_cash: float
     total_return: float
+    buy_and_hold_final_cash: float
+    buy_and_hold_return: float
 

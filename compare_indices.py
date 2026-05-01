@@ -49,7 +49,7 @@ def main() -> None:
         results.append(result)
 
     result_df = to_dataframe(results)
-    print("\n横向对比结果（收盘买入，次日开盘卖出）")
+    print("\n横向对比结果（策略 vs 首次买入后持有）")
     print(result_df.to_string(index=False))
 
     output = output_dir / "index_backtest_comparison.csv"
